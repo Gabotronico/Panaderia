@@ -85,6 +85,29 @@ class PlanillaFotoEmpleadoTest extends TestCase
         $this->assertSame(15.0, $sinHorario->tarifa_hora);
     }
 
+    /** La ficha y la edición muestran la jornada propia, no «8 h» fijo. */
+    public function test_las_pantallas_del_empleado_muestran_su_jornada(): void
+    {
+        $doce = $this->empleado(800, '08:00', '20:00');
+
+        $this->actingAs($this->admin)->get(route('empleados.show', $doce))
+            ->assertOk()
+            ->assertSee('Por hora (12 h/día)')
+            ->assertSee('Bs 11.11')
+            ->assertDontSee('8 h/día');
+
+        $this->actingAs($this->admin)->get(route('empleados.edit', $doce))
+            ->assertOk()
+            ->assertSee('horasJornada()', false)
+            ->assertDontSee('diario / 8', false);
+
+        $cuatro = $this->empleado(300, '16:00', '20:00');
+        $this->actingAs($this->admin)->get(route('empleados.show', $cuatro))
+            ->assertOk()
+            ->assertSee('Por hora (4 h/día)')
+            ->assertSee('Bs 12.50');
+    }
+
     public function test_cambiar_el_sueldo_no_altera_las_planillas_anteriores(): void
     {
         Carbon::setTestNow('2026-11-28');

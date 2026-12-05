@@ -74,20 +74,23 @@
                         $diario  = $base / $diasSem;
                         $mensual = $diario * $diasMes;
                     }
-                    $hora = $diario / 8;
+                    // La hora se divide por SU jornada (12 h en un turno de 08 a 20), no por 8 fijas.
+                    $jornada = $empleado->jornada_horas;
+                    $hora    = $empleado->tarifa_hora;
+                    $jtxt    = rtrim(rtrim(number_format($jornada, 2), '0'), '.') . ' h';
                 @endphp
                 <hr class="my-2">
                 <small class="text-muted fw-bold"><i class="fas fa-calculator me-1"></i>Equivalencias salariales</small>
                 <div class="row g-1 mt-1">
                     <div class="col-6">
                         <div class="bg-light rounded p-2 text-center">
-                            <div class="text-muted" style="font-size:.7rem;">Por hora</div>
+                            <div class="text-muted" style="font-size:.7rem;">Por hora ({{ $jtxt }}/día)</div>
                             <div class="fw-bold text-secondary">Bs {{ number_format($hora, 2) }}</div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="bg-primary bg-opacity-10 rounded p-2 text-center">
-                            <div class="text-muted" style="font-size:.7rem;">Por día</div>
+                            <div class="text-muted" style="font-size:.7rem;">Por día ({{ $jtxt }})</div>
                             <div class="fw-bold text-primary">Bs {{ number_format($diario, 2) }}</div>
                         </div>
                     </div>
@@ -104,7 +107,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="mt-1"><small class="text-muted">Base: 26 días hábiles/mes · 6 días/semana · 8 h/día</small></div>
+                <div class="mt-1"><small class="text-muted">Base: 26 días hábiles/mes · 6 días/semana · jornada de {{ $jtxt }}{{ $empleado->tiene_horario ? '' : ' (estándar, sin horario cargado)' }}</small></div>
 
                 @if($empleado->observaciones)
                     <hr><small class="text-muted">{{ $empleado->observaciones }}</small>

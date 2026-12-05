@@ -118,11 +118,11 @@
                         <div class="card-body py-2 px-3">
                             <small class="text-muted fw-bold d-block mb-2">
                                 <i class="fas fa-calculator me-1"></i>Equivalencias salariales
-                                <span class="text-muted fw-normal">(base: 26 días laborables/mes · 6 días/semana)</span>
+                                <span class="text-muted fw-normal">(base: 26 días laborables/mes · 6 días/semana · jornada de <span class="lbl-jornada">8 h</span>)</span>
                             </small>
                             <div class="d-flex gap-4 flex-wrap">
                                 <div class="text-center">
-                                    <div class="text-muted small">Por día</div>
+                                    <div class="text-muted small">Por día (<span class="lbl-jornada">8 h</span>)</div>
                                     <div class="fw-bold text-primary fs-6" id="calc_dia">Bs —</div>
                                 </div>
                                 <div class="text-center">
@@ -134,7 +134,7 @@
                                     <div class="fw-bold text-dark fs-6" id="calc_mes">Bs —</div>
                                 </div>
                                 <div class="text-center">
-                                    <div class="text-muted small">Por hora (8 h/día)</div>
+                                    <div class="text-muted small">Por hora (<span class="lbl-jornada">8 h</span>/día)</div>
                                     <div class="fw-bold text-secondary fs-6" id="calc_hora">Bs —</div>
                                 </div>
                             </div>
@@ -186,12 +186,35 @@ function calcEquivalencias() {
     document.getElementById('calc_dia').textContent    = monto ? fmt(diario)  : 'Bs —';
     document.getElementById('calc_semana').textContent = monto ? fmt(semanal) : 'Bs —';
     document.getElementById('calc_mes').textContent    = monto ? fmt(mensual) : 'Bs —';
-    document.getElementById('calc_hora').textContent   = monto ? fmt(diario / 8) : 'Bs —';
+    document.getElementById('calc_hora').textContent   = monto ? fmt(diario / horasJornada()) : 'Bs —';
+}
+
+// Horas de la jornada según el horario cargado. Sin horario completo vale
+// la jornada estándar del sistema (config/nomina.php). Es la misma regla que
+// Empleado::jornada_minutos usa al calcular la planilla.
+const JORNADA_ESTANDAR = {{ (float) config('nomina.horas_jornada') }};
+
+function horasJornada() {
+    const entrada = document.getElementById('hora_entrada').value;
+    const salida  = document.getElementById('hora_salida').value;
+    if (!entrada || !salida) return JORNADA_ESTANDAR;
+
+    const aMin = h => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + mm; };
+    let minutos = aMin(salida) - aMin(entrada);
+    if (minutos <= 0) minutos += 1440;
+    return minutos / 60;
+}
+
+function textoHoras(h) {
+    return h.toFixed(2).replace(/\.?0+$/, '') + ' h';
 }
 
 // Muestra la duración de la jornada mientras se define el horario, para
 // detectar de una un turno mal cargado antes de guardarlo.
 function calcJornada() {
+    document.querySelectorAll('.lbl-jornada').forEach(el => el.textContent = textoHoras(horasJornada()));
+    calcEquivalencias();
+
     const entrada = document.getElementById('hora_entrada').value;
     const salida  = document.getElementById('hora_salida').value;
     const caja    = document.getElementById('jornadaInfo');
