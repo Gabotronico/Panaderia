@@ -49,6 +49,7 @@ class PlanillaController extends Controller
         // Solo incluir empleados cuyo tipo_pago coincide con el tipo de planilla
         $empleados = Empleado::where('activo', true)
                              ->where('tipo_pago', $request->tipo)
+                             ->with('cargo')
                              ->get();
 
         if ($empleados->isEmpty()) {
@@ -76,6 +77,14 @@ class PlanillaController extends Controller
                 PlanillaEmpleado::create([
                     'planilla_id'           => $planilla->id,
                     'empleado_id'           => $empleado->id,
+                    // Foto del empleado al generar: la planilla no debe
+                    // cambiar si después se le modifica el sueldo o el cargo.
+                    'salario_base'          => $empleado->salario_base,
+                    'valor_dia'             => $empleado->valor_dia,
+                    'jornada_horas'         => $empleado->jornada_horas,
+                    'tarifa_hora'           => $empleado->tarifa_hora,
+                    'cargo'                 => $empleado->cargo?->nombre,
+                    'saldo_adelantos'       => $detalle['saldo_arrastrado'],
                     'dias_trabajados'       => $detalle['dias_trabajados'],
                     'dias_ausentes'         => $detalle['dias_ausentes'],
                     'dias_tardanza'         => $detalle['dias_tardanza'],

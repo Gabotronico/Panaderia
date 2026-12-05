@@ -318,7 +318,7 @@ body {
             <td class="emp-num">{{ $i + 1 }}</td>
             <td class="izq">
                 <div class="emp-nombre">{{ $det->empleado->nombre_completo }}</div>
-                <div class="emp-cargo">{{ $det->empleado->cargo->nombre ?? '' }}</div>
+                <div class="emp-cargo">{{ $det->cargo_foto }}</div>
                 <div class="emp-ci">CI {{ $det->empleado->ci }}</div>
             </td>
             <td class="d m-neto">Bs {{ number_format($det->total_neto, 2) }}</td>

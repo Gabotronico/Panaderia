@@ -177,8 +177,9 @@
                                 {{ $det->empleado->nombre_completo }}
                             </a>
                         </td>
-                        <td><span class="badge bg-info">{{ $det->empleado->cargo->nombre }}</span></td>
-                        <td class="text-end">Bs {{ number_format($det->empleado->salario_base, 2) }}</td>
+                        <td><span class="badge bg-info">{{ $det->cargo_foto }}</span></td>
+                        {{-- Sueldo con el que se calculó esta planilla, no el actual. --}}
+                        <td class="text-end">Bs {{ number_format($det->salario_base_foto, 2) }}</td>
                         <td class="text-center">{{ rtrim(rtrim(number_format($det->dias_efectivos, 2), '0'), '.') }}</td>
                         <td class="text-center">
                             @if($det->dias_ausentes > 0)
@@ -218,7 +219,8 @@
                         </td>
                         <td class="text-end text-warning">
                             {{ $det->adelantos_descontados > 0 ? '−Bs ' . number_format($det->adelantos_descontados, 2) : '—' }}
-                            @php $arrastre = $det->empleado->adelantos_pendientes; @endphp
+                            {{-- Lo que quedó debiendo al generar ESTA planilla, no la deuda de hoy. --}}
+                            @php $arrastre = (float) $det->saldo_adelantos; @endphp
                             @if($arrastre > 0)
                                 <br><small class="badge bg-danger" style="font-size:.62rem;"
                                            title="No alcanzó el sueldo para descontarlo. Se descuenta en la próxima planilla.">
@@ -266,7 +268,7 @@
                             Empleado: <strong>{{ $det->empleado->nombre_completo }}</strong><br>
                             <small class="text-muted">
                                 Tarifa por hora de referencia:
-                                Bs {{ number_format($det->empleado->tarifa_hora, 2) }}
+                                Bs {{ number_format($det->tarifa_hora_foto, 2) }}
                             </small>
                         </p>
 
@@ -281,7 +283,7 @@
                                 <label class="form-label fw-bold">Horas <span class="text-danger">*</span></label>
                                 <input type="number" name="horas_extra" class="form-control"
                                        min="0" step="0.5" value="{{ $det->horas_extra + 0 }}"
-                                       data-tarifa="{{ $det->empleado->tarifa_hora }}"
+                                       data-tarifa="{{ $det->tarifa_hora_foto }}"
                                        data-monto="#montoExtra{{ $det->id }}"
                                        data-sugerencia="#sugerenciaExtra{{ $det->id }}" required>
                             </div>

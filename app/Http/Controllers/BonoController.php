@@ -53,6 +53,7 @@ class BonoController extends Controller
         ]);
 
         $seleccionados = Empleado::activos()
+            ->with('cargo')
             ->whereIn('id', $request->empleados)
             ->get();
 
@@ -95,6 +96,7 @@ class BonoController extends Controller
                 PlanillaEmpleado::create([
                     'planilla_id'   => $planilla->id,
                     'empleado_id'   => $empleado->id,
+                    'cargo'         => $empleado->cargo?->nombre,
                     'salario_bruto' => $montos[$empleado->id],
                     'total_neto'    => $montos[$empleado->id],
                 ]);

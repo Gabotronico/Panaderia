@@ -357,11 +357,12 @@ body {
             <td class="emp-num">{{ $i + 1 }}</td>
             <td class="izq">
                 <div class="emp-nombre">{{ $det->empleado->nombre_completo }}</div>
-                <div class="emp-cargo">{{ $det->empleado->cargo->nombre }}</div>
+                <div class="emp-cargo">{{ $det->cargo_foto }}</div>
                 <div class="emp-ci">CI {{ $det->empleado->ci }}</div>
             </td>
-            <td class="d">Bs {{ number_format($det->empleado->salario_base, 2) }}</td>
-            <td class="d">Bs {{ number_format($det->empleado->valor_dia, 2) }}</td>
+            {{-- Sueldo y valor del día con que se calculó la planilla, no los actuales. --}}
+            <td class="d">Bs {{ number_format($det->salario_base_foto, 2) }}</td>
+            <td class="d">Bs {{ number_format($det->valor_dia_foto, 2) }}</td>
 
             <td class="c">{{ $det->dias_trabajados ?: '—' }}</td>
             <td class="c {{ $det->dias_tardanza > 0 ? 'n-tarde' : 'n-cero' }}">{{ $det->dias_tardanza ?: '—' }}</td>

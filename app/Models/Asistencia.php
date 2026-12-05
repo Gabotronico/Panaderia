@@ -119,12 +119,21 @@ class Asistencia extends Model
         return round(($jornada - $faltante) / $jornada, 4);
     }
 
-    /** Diferencia contra la jornada estándar: positiva = de más, negativa = de menos. */
+    /**
+     * Diferencia contra la jornada del empleado: positiva = de más, negativa =
+     * de menos. Un turno de 12 horas se compara contra 12, no contra 8.
+     */
     public function getDiferenciaJornadaAttribute(): ?float
     {
         $horas = $this->horas_trabajadas;
 
-        return $horas === null ? null : round($horas - config('nomina.horas_jornada'), 2);
+        if ($horas === null) {
+            return null;
+        }
+
+        $jornada = $this->empleado?->jornada_horas ?? (float) config('nomina.horas_jornada');
+
+        return round($horas - $jornada, 2);
     }
 
     /** Verdadero si el atraso se calculó a partir del horario del empleado. */

@@ -10,13 +10,19 @@ class PlanillaEmpleado extends Model
 
     protected $fillable = [
         'planilla_id', 'empleado_id',
+        'salario_base', 'valor_dia', 'jornada_horas', 'tarifa_hora', 'cargo',
         'dias_trabajados', 'dias_ausentes', 'dias_tardanza', 'dias_medio', 'dias_pagados',
         'horas_extra', 'monto_horas_extra', 'detalle_horas_extra',
-        'adelantos_descontados',
+        'adelantos_descontados', 'saldo_adelantos',
         'salario_bruto', 'total_neto',
     ];
 
     protected $casts = [
+        'salario_base'          => 'decimal:2',
+        'valor_dia'             => 'decimal:2',
+        'jornada_horas'         => 'decimal:2',
+        'tarifa_hora'           => 'decimal:2',
+        'saldo_adelantos'       => 'decimal:2',
         'dias_pagados'          => 'decimal:2',
         'horas_extra'           => 'decimal:2',
         'monto_horas_extra'     => 'decimal:2',
@@ -53,6 +59,32 @@ class PlanillaEmpleado extends Model
         return $this->dias_pagados !== null
             ? (float) $this->dias_pagados
             : $this->dias_trabajados + $this->dias_medio * 0.5;
+    }
+
+    /**
+     * Datos del empleado TAL COMO ESTABAN al generar la planilla. Si se le
+     * cambia el sueldo después, la planilla vieja sigue mostrando el sueldo
+     * con el que se calculó. Las filas anteriores a guardar esta foto que no
+     * se pudieron reconstruir caen al dato actual del empleado.
+     */
+    public function getSalarioBaseFotoAttribute(): float
+    {
+        return (float) ($this->salario_base ?? $this->empleado->salario_base);
+    }
+
+    public function getValorDiaFotoAttribute(): float
+    {
+        return (float) ($this->valor_dia ?? $this->empleado->valor_dia);
+    }
+
+    public function getTarifaHoraFotoAttribute(): float
+    {
+        return (float) ($this->tarifa_hora ?? $this->empleado->tarifa_hora);
+    }
+
+    public function getCargoFotoAttribute(): string
+    {
+        return $this->cargo ?? ($this->empleado->cargo->nombre ?? '—');
     }
 
     public function planilla()

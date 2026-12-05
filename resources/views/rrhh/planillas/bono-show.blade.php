@@ -134,7 +134,7 @@
                                 {{ $det->empleado->nombre_completo }}
                             </a>
                         </td>
-                        <td><span class="badge bg-info">{{ $det->empleado->cargo->nombre ?? '—' }}</span></td>
+                        <td><span class="badge bg-info">{{ $det->cargo_foto }}</span></td>
                         <td class="text-end fw-bold text-success">Bs {{ number_format($det->total_neto, 2) }}</td>
                     </tr>
                     @endforeach

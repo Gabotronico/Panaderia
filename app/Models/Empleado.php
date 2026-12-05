@@ -67,9 +67,18 @@ class Empleado extends Model
         return round($this->valorDiaExacto(), 2);
     }
 
+    /**
+     * Valor de una hora de SU jornada, no de una jornada fija de 8 horas.
+     *
+     * En Luna hay turnos de 12 horas (08:00 a 20:00): dividir su día entre 8
+     * inflaba la hora un 50 %. La jornada sale del horario del empleado y,
+     * si no tiene horario cargado, de la estándar de config/nomina.php. Es la
+     * misma jornada con la que se pagan las horas trabajadas de cada día
+     * (Asistencia::fraccionDiaPagada), así que los dos cálculos coinciden.
+     */
     public function getTarifaHoraAttribute(): float
     {
-        return round($this->valorDiaExacto() / config('nomina.horas_jornada'), 2);
+        return round($this->valorDiaExacto() / ($this->jornada_minutos / 60), 2);
     }
 
     /** Equivalente semanal del salario, sin importar el tipo de pago. */
