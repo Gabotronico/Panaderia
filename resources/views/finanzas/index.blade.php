@@ -271,6 +271,38 @@
                         </tr>
                         <tr>
                             <td class="ps-4 text-muted">
+                                <i class="fas fa-minus text-danger me-2"></i>Bonos
+                                <div class="ps-4" style="font-size:.68rem;">Aguinaldos y premios pagados este mes</div>
+                            </td>
+                            <td class="text-end">Bs {{ number_format($actual['bonos'], 2) }}</td>
+                            <td class="text-end">
+                                @include('finanzas._delta', [
+                                    'valor' => $delta($actual['bonos'], $anterior['bonos']),
+                                    'positivoEsBueno' => false,
+                                ])
+                            </td>
+                            <td class="text-end text-muted">
+                                {{ $actual['ingresos'] > 0 ? round($actual['bonos'] / $actual['ingresos'] * 100, 1) : 0 }}%
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted">
+                                <i class="fas fa-minus text-danger me-2"></i>Adelantos de sueldo
+                                <div class="ps-4" style="font-size:.68rem;">Entregados este mes; la planilla ya los descuenta del neto</div>
+                            </td>
+                            <td class="text-end">Bs {{ number_format($actual['adelantos'], 2) }}</td>
+                            <td class="text-end">
+                                @include('finanzas._delta', [
+                                    'valor' => $delta($actual['adelantos'], $anterior['adelantos']),
+                                    'positivoEsBueno' => false,
+                                ])
+                            </td>
+                            <td class="text-end text-muted">
+                                {{ $actual['ingresos'] > 0 ? round($actual['adelantos'] / $actual['ingresos'] * 100, 1) : 0 }}%
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted">
                                 <i class="fas fa-minus text-danger me-2"></i>Gastos fijos pagados
                             </td>
                             <td class="text-end">Bs {{ number_format($actual['gastos_fijos'], 2) }}</td>
@@ -317,7 +349,7 @@
                         $partes = [
                             ['Compras de insumos', $actual['compras'],          '#0ea5e9'],
                             ['Gastos variables',   $actual['gastos_variables'], '#ef4444'],
-                            ['Sueldos',            $actual['planillas'],        '#8b5cf6'],
+                            ['Personal',           $actual['personal'],         '#8b5cf6'],
                             ['Gastos fijos',       $actual['gastos_fijos'],     '#f59e0b'],
                         ];
                         $partes = array_filter($partes, fn($p) => $p[1] > 0);

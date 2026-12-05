@@ -740,7 +740,7 @@ class GenerarDocumentacion extends Command
 
         $this->seccion->addTitle('planillas y planilla_empleado', 3);
         $this->tablaCampos([
-            ['planillas.tipo',                        'mensual | semanal',           'Modalidad que agrupa'],
+            ['planillas.tipo',                        'mensual | semanal | bono',    'Modalidad; bono = pago extra'],
             ['planillas.periodo_inicio / fin',        'date',                        'Rango de días que cubre'],
             ['planillas.estado',                      'borrador | cerrada | pagada', 'Etapa del proceso'],
             ['planillas.fecha_pago',                  'date',                        'Día en que se entregaron los sueldos'],
@@ -757,7 +757,15 @@ class GenerarDocumentacion extends Command
             'cajón. Importa cuando una semana cruza dos meses: la del lunes 31 de agosto al ' .
             'sábado 5 de septiembre se paga ese sábado, así que es costo de septiembre aunque ' .
             'haya empezado en agosto. Solo las planillas pagadas entran al resumen financiero: ' .
-            'mientras están en borrador o cerradas son un cálculo, no un egreso.');
+            'mientras están en borrador o cerradas son un cálculo, no un egreso. ' .
+            'Los adelantos se cargan aparte, el día en que se entregaron: la planilla guarda el ' .
+            'neto ya descontado, así que sin esa línea la plata adelantada no figuraría en ningún mes.');
+
+        $this->nota('Planillas de bono',
+            'Un bono (aguinaldo, premio) es una planilla de tipo «bono» con un concepto, una fecha ' .
+            'y el monto de cada trabajador elegido. No depende de la asistencia ni descuenta ' .
+            'adelantos. Nace lista para pagar y, como las de sueldo, pesa en Finanzas el mes de ' .
+            'su fecha de pago, en una línea propia.');
 
         $this->seccion->addTitle('adelantos', 3);
         $this->tablaCampos([

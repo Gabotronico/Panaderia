@@ -175,6 +175,14 @@ class HomeController extends Controller
                     $fin->toDateString(),
                 ])->sum('total_general');
 
+            // Los adelantos van aparte porque la planilla guarda el neto: sin
+            // ellos, la plata adelantada no figura como gasto en ningún mes.
+            // Ver FinanzaController::calcularPeriodo().
+            $planillasPeriodo += (float) \App\Models\Adelanto::whereBetween('fecha', [
+                $inicio->toDateString(),
+                $fin->toDateString(),
+            ])->sum('monto');
+
             // El gasto fijo se imputa al período al que corresponde, no a la
             // fecha en que se pagó: la luz de enero es costo de enero aunque se
             // pague en marzo. La columna guarda 'Y-m', que ordena bien como texto.

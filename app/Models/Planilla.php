@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Planilla extends Model
 {
+    /**
+     * mensual y semanal liquidan sueldo por asistencia; bono es un pago extra
+     * con monto fijo por trabajador que carga el administrador a mano.
+     */
+    public const TIPOS = ['mensual', 'semanal', 'bono'];
+
     protected $fillable = [
         'tipo', 'periodo_inicio', 'periodo_fin',
         'estado', 'fecha_pago', 'total_general', 'observaciones', 'user_id',
@@ -28,6 +34,22 @@ class Planilla extends Model
         $hoy = \Carbon\Carbon::today();
 
         return $this->periodo_fin->gt($hoy) ? $hoy : $this->periodo_fin->copy();
+    }
+
+    public function getEsBonoAttribute(): bool
+    {
+        return $this->tipo === 'bono';
+    }
+
+    public function scopeBonos($query)
+    {
+        return $query->where('tipo', 'bono');
+    }
+
+    /** Planillas de sueldo: todo lo que no es bono. */
+    public function scopeSueldos($query)
+    {
+        return $query->where('tipo', '!=', 'bono');
     }
 
     public function detalles()

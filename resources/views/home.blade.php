@@ -291,7 +291,7 @@
                 @foreach([
                     'Insumos'         => $totalGastoMes,
                     'Gastos variables'=> $totalVariables,
-                    'Sueldos pagados' => $operacion['planillas_periodo'],
+                    'Sueldos, bonos y adelantos' => $operacion['planillas_periodo'],
                     'Gastos fijos'    => $operacion['fijos_periodo'],
                 ] as $concepto => $monto)
                     @if($monto > 0)

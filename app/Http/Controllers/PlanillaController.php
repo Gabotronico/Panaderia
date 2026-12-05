@@ -106,7 +106,8 @@ class PlanillaController extends Controller
     public function show(Planilla $planilla)
     {
         $planilla->load(['detalles.empleado.cargo', 'user']);
-        return view('rrhh.planillas.show', compact('planilla'));
+
+        return view($planilla->es_bono ? 'rrhh.planillas.bono-show' : 'rrhh.planillas.show', compact('planilla'));
     }
 
     public function descargarPdf(Planilla $planilla)
@@ -115,8 +116,11 @@ class PlanillaController extends Controller
 
         // A4 horizontal: al quitar las columnas de horas extra y descuentos
         // la tabla entra en la hoja estándar disponible para imprimir.
-        $pdf = Pdf::loadView('rrhh.planillas.pdf', compact('planilla'))
-                  ->setPaper('a4', 'landscape');
+        // El bono tiene pocas columnas (trabajador, monto, firma): entra
+        // parado en la hoja.
+        $pdf = $planilla->es_bono
+            ? Pdf::loadView('rrhh.planillas.pdf-bono', compact('planilla'))->setPaper('a4', 'portrait')
+            : Pdf::loadView('rrhh.planillas.pdf', compact('planilla'))->setPaper('a4', 'landscape');
 
         $nombre = "planilla-{$planilla->id}-{$planilla->tipo}-{$planilla->periodo_inicio->format('Y-m-d')}.pdf";
 
@@ -148,13 +152,16 @@ class PlanillaController extends Controller
             return redirect()->back()->with('error', 'La planilla debe estar cerrada antes de marcarla como pagada.');
         }
 
+        // Un sueldo no se paga antes de empezar a trabajarlo. Un bono sí se
+        // puede adelantar (el aguinaldo fechado el 24 que se entrega el 20),
+        // así que a él solo se le exige que no sea una fecha futura.
+        $reglasFecha = ['nullable', 'date', 'before_or_equal:' . now()->toDateString()];
+        if (! $planilla->es_bono) {
+            $reglasFecha[] = 'after_or_equal:' . $planilla->periodo_inicio->toDateString();
+        }
+
         $request->validate([
-            'fecha_pago' => [
-                'nullable',
-                'date',
-                'after_or_equal:' . $planilla->periodo_inicio->toDateString(),
-                'before_or_equal:' . now()->toDateString(),
-            ],
+            'fecha_pago' => $reglasFecha,
         ], [
             'fecha_pago.after_or_equal'  => 'El pago no puede ser anterior al inicio del período ('
                                             . $planilla->periodo_inicio->format('d/m/Y') . ').',
@@ -268,7 +275,9 @@ class PlanillaController extends Controller
             $planilla->delete();
         });
 
-        $mensaje = "Se eliminó la planilla #{$identificador} ({$periodo}).";
+        $mensaje = $planilla->es_bono
+            ? "Se eliminó el bono #{$identificador} «{$planilla->observaciones}»."
+            : "Se eliminó la planilla #{$identificador} ({$periodo}).";
 
         if ($adelantosLiberados > 0) {
             $mensaje .= " {$adelantosLiberados} adelanto(s) volvieron a quedar pendientes de descuento.";
@@ -308,15 +317,15 @@ class PlanillaController extends Controller
         // adelantos reducen el salario ganado por los días efectivos.
         $disponible = $salarioBruto;
 
-        // Adelantos pendientes del período, del más antiguo al más reciente.
-        // Los límites van como fecha sin hora por el mismo motivo que en
-        // Asistencia::scopeEnPeriodo: si no, el primer día queda fuera.
+        // Adelantos pendientes hasta el cierre del período, del más antiguo al
+        // más reciente. Entran también los de períodos anteriores que no
+        // alcanzaron a descontarse: esa deuda se arrastra a esta planilla. Si
+        // solo se miraran los del período, el arrastre nunca se cobraría.
+        // El límite va como fecha sin hora por el mismo motivo que en
+        // Asistencia::scopeEnPeriodo.
         $pendientes = Adelanto::where('empleado_id', $empleado->id)
             ->whereNull('planilla_id')
-            ->whereBetween('fecha', [
-                $planilla->periodo_inicio->toDateString(),
-                $planilla->periodo_fin->toDateString(),
-            ])
+            ->where('fecha', '<=', $planilla->periodo_fin->toDateString())
             ->orderBy('fecha')
             ->orderBy('id')
             ->get();

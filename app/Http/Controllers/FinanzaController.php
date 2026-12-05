@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Adelanto;
 use App\Models\CompraInsumo;
 use App\Models\GastoPago;
 use App\Models\GastoVariable;
@@ -140,9 +141,27 @@ class FinanzaController extends Controller
         // 05/09 es costo de septiembre, que es cuando se cobró.
         // Y solo pesa como gasto cuando ya se pagó: mientras está en borrador
         // o cerrada es un cálculo, no plata que salió de la caja.
-        $planillas = (float) Planilla::where('estado', 'pagada')
+        $planillas = (float) Planilla::sueldos()
+            ->where('estado', 'pagada')
             ->whereBetween('fecha_pago', [$desde, $hasta])
             ->sum('total_general');
+
+        // Los bonos siguen el mismo criterio que la planilla de sueldo: pesan
+        // el día que se pagaron. Van en su propia línea para que un aguinaldo
+        // no se confunda con un aumento del costo de sueldos.
+        $bonos = (float) Planilla::bonos()
+            ->where('estado', 'pagada')
+            ->whereBetween('fecha_pago', [$desde, $hasta])
+            ->sum('total_general');
+
+        // Los adelantos son sueldo entregado antes de tiempo. La planilla
+        // guarda el NETO (lo ganado menos los adelantos), así que si no se
+        // suman acá esa plata no aparece como gasto en ningún mes. Se cargan
+        // el día en que se entregaron, que es cuando salió del cajón: así
+        // ganado = adelantos (en su fecha) + neto (en la fecha de pago), sin
+        // contar dos veces. Un adelanto que todavía no se descontó también
+        // cuenta, porque la plata ya salió.
+        $adelantos = (float) Adelanto::whereBetween('fecha', [$desde, $hasta])->sum('monto');
 
         // Se imputa al período al que corresponde el gasto, no a la fecha en que
         // se pagó: la luz de enero es costo de enero aunque se pague en marzo.
@@ -150,7 +169,8 @@ class FinanzaController extends Controller
             ->where('periodo', $inicio->format('Y-m'))
             ->sum('monto_real');
 
-        $gastosOperativos = $planillas + $gastosFijos;
+        $personal         = $planillas + $bonos + $adelantos;
+        $gastosOperativos = $personal + $gastosFijos;
 
         // ── RESULTADOS ──────────────────────────────────────────────
         $utilidadBruta = $ingresos - $costosDirectos;
@@ -166,6 +186,9 @@ class FinanzaController extends Controller
             'mermas'            => round($mermas, 2),
             'costos_directos'   => round($costosDirectos, 2),
             'planillas'         => round($planillas, 2),
+            'bonos'             => round($bonos, 2),
+            'adelantos'         => round($adelantos, 2),
+            'personal'          => round($personal, 2),
             'gastos_fijos'      => round($gastosFijos, 2),
             'gastos_operativos' => round($gastosOperativos, 2),
             'egresos_total'     => round($egresosTotal, 2),

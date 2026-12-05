@@ -4,9 +4,14 @@
 <div class="row mb-3">
     <div class="col-12 d-flex justify-content-between align-items-center">
         <h4><i class="fas fa-file-invoice-dollar me-2"></i>Planillas de Pago</h4>
-        <a href="{{ route('planillas.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus me-2"></i>Generar Planilla
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('planillas.bono.create') }}" class="btn btn-warning">
+                <i class="fas fa-gift me-2"></i>Nuevo Bono
+            </a>
+            <a href="{{ route('planillas.create') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Generar Planilla
+            </a>
+        </div>
     </div>
 </div>
 
@@ -40,13 +45,21 @@
                         <td>
                             @if($planilla->tipo === 'mensual')
                                 <span class="badge bg-primary">Mensual</span>
+                            @elseif($planilla->es_bono)
+                                <span class="badge bg-warning text-dark"><i class="fas fa-gift me-1"></i>Bono</span>
                             @else
                                 <span class="badge bg-info">Semanal</span>
                             @endif
                         </td>
                         <td>
-                            {{ $planilla->periodo_inicio->format('d/m/Y') }} —
-                            {{ $planilla->periodo_fin->format('d/m/Y') }}
+                            @if($planilla->es_bono)
+                                {{-- Un bono no tiene período: se muestra su día y su concepto. --}}
+                                {{ $planilla->periodo_inicio->format('d/m/Y') }}
+                                <div class="text-muted small">{{ $planilla->observaciones }}</div>
+                            @else
+                                {{ $planilla->periodo_inicio->format('d/m/Y') }} —
+                                {{ $planilla->periodo_fin->format('d/m/Y') }}
+                            @endif
                         </td>
                         <td class="text-center">{{ $planilla->detalles_count }}</td>
                         <td class="text-end fw-bold text-success">Bs {{ number_format($planilla->total_general, 2) }}</td>

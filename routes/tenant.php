@@ -7,6 +7,7 @@ use App\Http\Controllers\AdelantoController;
 use App\Http\Controllers\AlmacenController;
 use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\BackupController;
+use App\Http\Controllers\BonoController;
 use App\Http\Controllers\CargoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CorteCajaController;
@@ -124,6 +125,10 @@ Route::middleware([
         Route::resource('asistencias', AsistenciaController::class)->only(['index', 'store', 'edit', 'update']);
         // Horas extra cargadas a mano por el administrador sobre un empleado de la
         // planilla: él decide cuántas reconoce y cuánto paga por ellas.
+        // Planilla de bono: pago extra con concepto y monto por trabajador.
+        // Va antes del resource para que «bono» no se tome como {planilla}.
+        Route::get('planillas/bono/create', [BonoController::class, 'create'])->name('planillas.bono.create');
+        Route::post('planillas/bono', [BonoController::class, 'store'])->name('planillas.bono.store');
         Route::patch('planillas/{planilla}/detalle/{detalle}/horas-extra', [PlanillaController::class, 'horasExtra'])->name('planillas.horas-extra');
         Route::post('planillas/{planilla}/cerrar', [PlanillaController::class, 'cerrar'])->name('planillas.cerrar');
         Route::post('planillas/{planilla}/pagar', [PlanillaController::class, 'pagar'])->name('planillas.pagar');
