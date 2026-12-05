@@ -120,6 +120,29 @@ class Asistencia extends Model
     }
 
     /**
+     * Lo que gana el empleado por este día: la parte del día que se le paga
+     * (ver fraccionDiaPagada) por el valor de su día.
+     *
+     * $valorDia permite usar el valor guardado en una planilla ya generada;
+     * si no se da, sale del sueldo actual. Es referencial: en una semana
+     * completa la planilla paga el salario redondo, así que la suma de los
+     * días puede diferir en centavos.
+     */
+    public function pagoDelDia(?float $valorDia = null): float
+    {
+        // El domingo no entra a la planilla (ver scopeLaborables), así que
+        // tampoco suma acá: si no, este total y el de la planilla no cuadran.
+        if ($this->es_domingo) {
+            return 0.0;
+        }
+
+        $empleado = $this->empleado;
+        $valorDia ??= (float) $empleado->salario_base / $empleado->divisor_dias;
+
+        return round($this->fraccionDiaPagada($empleado) * $valorDia, 2);
+    }
+
+    /**
      * Diferencia contra la jornada del empleado: positiva = de más, negativa =
      * de menos. Un turno de 12 horas se compara contra 12, no contra 8.
      */
